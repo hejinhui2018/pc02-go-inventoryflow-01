@@ -7,8 +7,8 @@ import (
 	"github.com/hejinhui2018/pc02-go-inventoryflow-01/internal/domain"
 )
 
-// ReconcileCount resolves physical observations and opens the downstream
-// approval workflow when the configured variance threshold is exceeded.
+// ReconcileCount resolves each physical observation against the ledger at the
+// instant that line was counted. Movements may continue while a count is open.
 func (a *App) ReconcileCount(ctx context.Context, countID domain.ID, actor string) (domain.Reconciliation, *domain.Approval, error) {
 	count, err := a.repo.GetCount(ctx, countID)
 	if err != nil {
@@ -19,11 +19,11 @@ func (a *App) ReconcileCount(ctx context.Context, countID domain.ID, actor strin
 	}
 	expected := make(map[domain.ID]int64, len(count.Lines))
 	for _, line := range count.Lines {
-		position, err := a.repo.GetPosition(ctx, count.WarehouseID, line.SKUID)
+		balance, err := a.repo.BalanceAt(ctx, count.WarehouseID, line.SKUID, line.CountedAt)
 		if err != nil {
-			return domain.Reconciliation{}, nil, fmt.Errorf("resolve position for sku %s: %w", line.SKUID, err)
+			return domain.Reconciliation{}, nil, fmt.Errorf("resolve balance for sku %s at %s: %w", line.SKUID, line.CountedAt.Format("2006-01-02T15:04:05Z07:00"), err)
 		}
-		expected[line.ID] = position.OnHand
+		expected[line.ID] = balance.Quantity
 	}
 	reconciliation, err := domain.NewReconciliation(count, expected, a.clock.Now())
 	if err != nil {
