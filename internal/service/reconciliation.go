@@ -19,11 +19,11 @@ func (a *App) ReconcileCount(ctx context.Context, countID domain.ID, actor strin
 	}
 	expected := make(map[domain.ID]int64, len(count.Lines))
 	for _, line := range count.Lines {
-		position, err := a.repo.GetPosition(ctx, count.WarehouseID, line.SKUID)
+		balance, err := a.repo.BalanceAt(ctx, count.WarehouseID, line.SKUID, line.CountedAt)
 		if err != nil {
-			return domain.Reconciliation{}, nil, fmt.Errorf("resolve position for sku %s: %w", line.SKUID, err)
+			return domain.Reconciliation{}, nil, fmt.Errorf("resolve balance for sku %s: %w", line.SKUID, err)
 		}
-		expected[line.ID] = position.OnHand
+		expected[line.ID] = balance.Quantity
 	}
 	reconciliation, err := domain.NewReconciliation(count, expected, a.clock.Now())
 	if err != nil {
