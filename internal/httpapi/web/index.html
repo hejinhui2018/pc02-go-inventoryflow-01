@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>InventoryFlow 仓储控制台</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div><strong>InventoryFlow</strong><span>仓储库存控制台</span></div>
+    <button id="refresh" class="icon-button" title="刷新数据" aria-label="刷新数据">&#8635;</button>
+  </header>
+  <main>
+    <section class="toolbar">
+      <label>仓库<select id="warehouse"></select></label>
+      <span id="status" class="status">正在连接</span>
+    </section>
+    <section class="metrics" aria-label="库存摘要">
+      <article><span>SKU</span><strong id="sku-count">0</strong></article>
+      <article><span>库存总量</span><strong id="total-units">0</strong></article>
+      <article><span>进行中盘点</span><strong id="open-counts">0</strong></article>
+      <article><span>待处理差异</span><strong id="open-recons">0</strong></article>
+    </section>
+    <section class="workspace">
+      <div class="table-panel">
+        <div class="section-title"><h1>库存位置</h1><span id="updated-at"></span></div>
+        <table><thead><tr><th>SKU</th><th>名称</th><th class="number">现存量</th></tr></thead><tbody id="positions"></tbody></table>
+      </div>
+      <aside>
+        <div class="section-title"><h2>差异队列</h2></div>
+        <div id="variances" class="variance-list"></div>
+      </aside>
+    </section>
+  </main>
+  <script src="/app.js" defer></script>
+</body>
+</html>
